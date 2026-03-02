@@ -1,18 +1,20 @@
 import React, { useState, useEffect } from "react";
-import { getExpenses, createExpense } from "../services/api";
-import { Expense, ExpenseFormData } from "../types";
+import { getExpenses, createExpense, newCategory } from "../services/api";
+import { Expense, ExpenseFormData, NewCategoryFormData } from "../types";
 import YearNavigation from "../components/YearNavigation";
 import { MonthNavigation } from "../components/MonthNavigation";
 import CategoryBreakdown from "../components/CategoryBreakdown";
 import { CalendarExpenseTable } from "../components/CalendarExpenseTable";
 import { ExpenseForm } from "../components/ExpenseForm";
+import { AddCategoryForm } from '../components/AddCategoryForm';
 import { Modal, Button } from "../vibes";
 import { COLORS } from "../constants/colors";
 
 const HistoryPage: React.FC = () => {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loading, setLoading] = useState(true);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isAddExpenseModalOpen, setIsAddExpenseModalOpen] = useState(false);
+  const [isAddCategoryModalOpen, setIsAddCategoryModalOpen] = useState(false);
 
   // Get year and month from URL params, default to current date if not provided
   const getInitialYearMonth = () => {
@@ -74,7 +76,18 @@ const HistoryPage: React.FC = () => {
   const handleAddExpense = async (data: ExpenseFormData) => {
     try {
       await createExpense(data);
-      setIsModalOpen(false);
+      setIsAddExpenseModalOpen(false);
+      fetchExpenses();
+    } catch (error) {
+      console.error("Error creating expense:", error);
+      throw error;
+    }
+  };
+
+  const handleAddCategory = async (data: NewCategoryFormData) => {
+    try {
+      await newCategory(data);
+      setIsAddCategoryModalOpen(false);
       fetchExpenses();
     } catch (error) {
       console.error("Error creating expense:", error);
@@ -138,6 +151,12 @@ const HistoryPage: React.FC = () => {
     color: COLORS.secondary.s08,
   };
 
+  const buttonsStyle: React.CSSProperties = {
+    display: "flex",
+    flexDirection: "column",
+    gap: "10px"
+  }
+
   return (
     <div style={pageStyle}>
       <div style={headerStyle}>
@@ -148,9 +167,14 @@ const HistoryPage: React.FC = () => {
             onYearChange={handleYearChange}
           />
         </div>
-        <Button variant="primary" onClick={() => setIsModalOpen(true)}>
-          Add Expense
-        </Button>
+        <div style={buttonsStyle}>
+          <Button variant="primary" onClick={() => setIsAddExpenseModalOpen(true)}>
+            Add Expense
+          </Button>
+          <Button variant="secondary" onClick={() => setIsAddCategoryModalOpen(true)}>
+            Add Category
+          </Button>
+        </div>
       </div>
 
       <MonthNavigation
@@ -180,13 +204,24 @@ const HistoryPage: React.FC = () => {
       </div>
 
       <Modal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        isOpen={isAddExpenseModalOpen}
+        onClose={() => setIsAddExpenseModalOpen(false)}
         title="Add New Expense"
       >
         <ExpenseForm
           onSubmit={handleAddExpense}
-          onCancel={() => setIsModalOpen(false)}
+          onCancel={() => setIsAddExpenseModalOpen(false)}
+        />
+      </Modal>
+
+      <Modal
+        isOpen={isAddCategoryModalOpen}
+        onClose={() => setIsAddCategoryModalOpen(false)}
+        title="Add New Category"
+      >
+        <AddCategoryForm
+          onSubmit={handleAddCategory}
+          onCancel={() => setIsAddCategoryModalOpen(false)}
         />
       </Modal>
     </div>
