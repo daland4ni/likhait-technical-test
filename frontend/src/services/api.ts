@@ -2,7 +2,7 @@
  * API service for communicating with the backend
  */
 
-import { Expense, ExpenseFormData } from "../types";
+import { Expense, ExpenseFormData, NewCategoryFormData } from "../types";
 
 const API_BASE_URL = "http://localhost:3000/api";
 
@@ -109,4 +109,28 @@ export async function deleteExpense(id: number): Promise<void> {
   if (!response.ok) {
     throw new Error("Failed to delete expense");
   }
+}
+
+/**
+ * Add a new category
+ */
+export async function newCategory(data: NewCategoryFormData): Promise<Expense> {
+
+  const categoryData = {
+    name: data?.category,
+  };
+
+  const response = await fetch(`${API_BASE_URL}/categories`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ category: categoryData }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to create expense");
+  }
+
+  return response.json();
 }
