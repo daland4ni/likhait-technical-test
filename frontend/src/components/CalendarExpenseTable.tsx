@@ -31,7 +31,11 @@ export function CalendarExpenseTable({
   const totalPages = Math.ceil(expenses.length / ITEMS_PER_PAGE);
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const endIndex = startIndex + ITEMS_PER_PAGE;
-  const currentExpenses = expenses.slice(startIndex, endIndex);
+
+  //BUG-001 Task: New variable that sorts the Expense[] parameter without mutating. This is then spliced rather than the parameter itself.
+  const sortedExpenses = [...expenses].sort((expense1, expense2) => Date.parse(expense2.date) - Date.parse(expense1.date));
+
+  const currentExpenses = sortedExpenses.slice(startIndex, endIndex);
 
   const handleEdit = (expense: Expense) => {
     setEditingExpense(expense);
